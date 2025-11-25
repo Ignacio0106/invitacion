@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Invitacion</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&display=swap" rel="stylesheet">
+
+<style>
+    /* -----------------------------------
+       1. ESTILOS GLOBALES Y ATMÓSFERA
+    ----------------------------------- */
+    :root {
+        --st-red: #e71d36;
+        --st-glow: #ff0000;
+        --light-on: #ffd700;
+        --light-off: rgba(255, 215, 0, 0.1);
+    }
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        background-color: #000;
+        color: var(--st-red);
+        font-family: 'Roboto Mono', monospace;
+        height: 100vh;
+        margin: 0;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        transition: background-color 2s ease;
+        perspective: 1000px;
+    }
+
+    /* Viñeta mejorada */
+    body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        background: radial-gradient(circle at center, transparent 40%, rgba(0,0,0,0.6) 75%, black 100%);
+        pointer-events: none;
+        z-index: 10;
+    }
+
+    /* Grano de película mejorado */
+    body::after {
+        content: "";
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        opacity: 0.08;
+        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+        z-index: 11;
+        animation: grainMovement 0.3s steps(2) infinite;
+    }
+
+    @keyframes grainMovement {
+        0%, 100% { transform: translate(0, 0); }
+        25% { transform: translate(-1px, 1px); }
+        50% { transform: translate(1px, -1px); }
+        75% { transform: translate(-1px, -1px); }
+    }
+
+    /* Parpadeo de luz fluorescente */
+    @keyframes flickerLight {
+        0%, 100% { opacity: 1; }
+        41.99% { opacity: 1; }
+        42% { opacity: 0.8; }
+        43% { opacity: 1; }
+        45.99% { opacity: 1; }
+        46% { opacity: 0.7; }
+        46.5% { opacity: 1; }
+    }
+    /* -----------------------------------
+       3. PANTALLA DE INICIO MEJORADA
+    ----------------------------------- */
+    #start-screen {
+        position: fixed;
+        inset: 0;
+        background: #000;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        z-index: 200;
+        transition: opacity 1s ease;
+    }
+
+    #start-screen h2 {
+        color: #fff;
+        padding: 20px 40px;
+        border: 3px solid var(--st-red);
+        text-transform: uppercase;
+        font-size: clamp(1rem, 3vw, 1.2rem);
+        letter-spacing: 3px;
+        margin: 0;
+        background: linear-gradient(135deg, rgba(231, 29, 54, 0.05), rgba(231, 29, 54, 0.1));
+        animation: pulseGlow 2s ease-in-out infinite;
+        border-radius: 4px;
+        transition: all 0.3s ease;
+    }
+
+    #start-screen:hover h2 {
+        transform: scale(1.05);
+        background: linear-gradient(135deg, rgba(231, 29, 54, 0.15), rgba(231, 29, 54, 0.2));
+    }
+
+    @keyframes pulseGlow {
+        0%, 100% { 
+            box-shadow: 
+                0 0 20px rgba(231, 29, 54, 0.3),
+                inset 0 0 20px rgba(231, 29, 54, 0.1);
+            transform: scale(1);
+        }
+        50% { 
+            box-shadow: 
+                0 0 40px rgba(231, 29, 54, 0.6),
+                inset 0 0 30px rgba(231, 29, 54, 0.2);
+            transform: scale(1.02);
+        }
+    }
+
+    #start-screen p {
+        margin-top: 20px;
+        color: #999;
+        animation: parpadeo 1.5s ease-in-out infinite;
+    }
+
+    @keyframes parpadeo { 
+        0%, 100% { opacity: 1; } 
+        50% { opacity: 0.3; } 
+    }
+
+    /* -----------------------------------
+       4. INTRO ANIMADA MEJORADA
+    ----------------------------------- */
+    #intro {
+        position: fixed;
+        inset: 0;
+        background: #000;
+        display: none;
+        justify-content: center;
+        align-items: center;
+        z-index: 150;
+    }
+
+    #intro h1 {
+        font-family: 'Libre Baskerville', serif;
+        font-size: clamp(3rem, 10vw, 6rem);
+        -webkit-text-stroke: 2px var(--st-red);
+        text-transform: uppercase;
+        color: transparent;
+        letter-spacing: -2px;
+        text-align: center;
+        line-height: 0.9;
+        opacity: 0;
+        transform: scale(20);
+    }
+
+    @keyframes tvOn {
+        0% { 
+            transform: scale(0, 0.05); 
+            opacity: 0;
+            filter: brightness(3);
+        }
+        30% { 
+            transform: scale(1.1, 0.1); 
+            opacity: 0.5;
+            filter: brightness(2);
+        }
+        60% { 
+            transform: scale(1, 0.8); 
+            opacity: 0.8;
+        }
+        80% {
+            transform: scale(1.05, 1.05);
+            filter: brightness(1.2);
+        }
+        100% { 
+            transform: scale(1, 1);
+            opacity: 1;
+            filter: brightness(1);
+        }
+    }
+
+    .animIntro {
+        animation: 
+            tvOn 0.8s cubic-bezier(0.34, 1.56, 0.64, 1),
+            introSequence 6s ease 0.8s forwards;
+    }
+
+    @keyframes introSequence {
+        0% { opacity: 1; transform: scale(1); }
+        15% { transform: scale(1.02); text-shadow: 0 0 10px var(--st-red); }
+        60% { opacity: 1; transform: scale(0.95); text-shadow: 0 0 30px var(--st-red), 0 0 50px var(--st-glow); }
+        100% { opacity: 0; transform: scale(0.9); pointer-events: none; }
+    }
+    
+
+    /* -----------------------------------
+       5. CONTENIDO PRINCIPAL MEJORADO
+    ----------------------------------- */
+    #main {
+        display: none;
+        margin-top: 3rem;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        width: 90%;
+        max-width: 900px;
+        z-index: 20;
+        animation: fadeInMain 2s ease forwards;
+        padding: 20px;
+    }
+
+    @keyframes fadeInMain { 
+        from { opacity: 0; transform: translateY(30px); } 
+        to { opacity: 1; transform: translateY(0); } 
+    }
+
+    h2.main-title {
+        font-family: 'Special Elite', monospace;
+        font-size: clamp(1.5rem, 5vw, 2.5rem);
+        text-transform: uppercase;
+        margin-bottom: 15px;
+        text-shadow: 
+            0 0 15px #e71d36, 
+            0 0 25px rgba(231, 29, 54, 0.5),
+            0 0 35px rgba(231, 29, 54, 0.3);
+        letter-spacing: 3px;
+        animation: flickerLight 5s infinite;
+    }
+
+    p {
+        color: #ccc;
+        font-size: clamp(0.9rem, 2.5vw, 1.1rem);
+        line-height: 1.7;
+        margin: 10px auto;
+        max-width: 600px;
+    }
+
+    /* -----------------------------------
+       6. CONTADOR MEJORADO
+    ----------------------------------- */
+    .countdown {
+        display: flex;
+        justify-content: center;
+        gap: clamp(8px, 3vw, 15px);
+        margin: 30px 0;
+        flex-wrap: wrap;
+    }
+
+    .box {
+        background: linear-gradient(145deg, rgba(20, 0, 0, 0.9), rgba(40, 0, 0, 0.8));
+        border: 2px solid var(--st-red);
+        padding: clamp(12px, 3vw, 20px);
+        border-radius: 8px;
+        min-width: clamp(60px, 15vw, 80px);
+        box-shadow: 
+            0 0 15px rgba(231, 29, 54, 0.3),
+            inset 0 0 10px rgba(231, 29, 54, 0.1);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .box:hover {
+        transform: translateY(-5px) scale(1.05);
+        box-shadow: 
+            0 0 25px rgba(231, 29, 54, 0.6),
+            inset 0 0 15px rgba(231, 29, 54, 0.2);
+    }
+
+    .num { 
+        font-size: clamp(1.5rem, 4vw, 2.5rem);
+        color: var(--st-red);
+        font-weight: bold;
+        display: block;
+        font-family: 'Roboto Mono', monospace;
+        text-shadow: 0 0 10px rgba(231, 29, 54, 0.8);
+    }
+    
+    .label { 
+        font-size: clamp(0.65rem, 1.5vw, 0.8rem);
+        color: #fff;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-top: 5px;
+        display: block;
+
+    }    
+    
+    /* -----------------------------------
+       7. BOTONES MEJORADOS
+    ----------------------------------- */
+    .container-botones {
+        margin-top: 40px;
+        display: flex;
+        justify-content: center;
+        gap: 20px;
+        min-height: 60px;
+        position: relative;
+        top: 0;
+        right: 0;
+        flex-wrap: wrap;
+        width: 100%;
+    }
+
+    button {
+        padding: 15px 35px;
+        background: linear-gradient(145deg, rgba(0,0,0,0.9), rgba(20,0,0,0.8));
+        color: var(--st-red);
+        border: 3px solid var(--st-red);
+        font-family: 'Roboto Mono', monospace;
+        font-size: clamp(0.9rem, 2.5vw, 1.1rem);
+        font-weight: 700;
+        text-transform: uppercase;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        box-shadow: 
+            0 0 10px rgba(231, 29, 54, 0.3),
+            inset 0 0 10px rgba(231, 29, 54, 0.05);
+        letter-spacing: 2px;
+        position: relative;
+        overflow: hidden;
+    }
+
+    button::before {
+        content: "";
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 0;
+        height: 0;
+        background: var(--st-red);
+        border-radius: 50%;
+        transform: translate(-50%, -50%);
+        transition: width 0.6s, height 0.6s;
+        z-index: -1;
+    }
+
+    button:hover::before {
+        width: 300px;
+        height: 300px;
+    }
+
+    button:hover, button:active {
+        background: var(--st-red);
+        color: #000;
+        box-shadow: 0 0 30px var(--st-red), 0 0 50px rgba(231, 29, 54, 0.5);
+        transform: translateY(-3px) scale(1.05);
+    }
+
+    @keyframes vibrar {
+        0% { transform: translate(0) rotate(0deg); }
+        25% { transform: translate(-2px, 2px) rotate(-1deg); }
+        50% { transform: translate(2px, -2px) rotate(1deg); }
+        75% { transform: translate(-2px, -2px) rotate(-1deg); }
+        100% { transform: translate(2px, 2px) rotate(1deg); }
+    }
+
+    #btn-no:hover {
+        animation: vibrar 0.15s infinite;
+    }
+    /* -----------------------------------
+       9. LUCES DE NAVIDAD MEJORADAS
+    ----------------------------------- */
+    .cable-navidad {
+        position: fixed;
+        top: 30px;
+        left: 0;
+        width: 100%;
+        height: 5px;
+        background: linear-gradient(to bottom, #0a4f18, #063310);
+        border-radius: 3px;
+        z-index: 15;
+        box-shadow: 
+            0 2px 4px rgba(0, 0, 0, 0.5),
+            inset 0 1px 2px rgba(255, 255, 255, 0.1);
+    }
+
+    .christmas-light {
+        position: absolute;
+        top: 5px;
+        width: 16px;
+        height: 24px;
+        border-radius: 50% 50% 55% 55%;
+        animation: lightSwing 3s ease-in-out infinite, lightBlink 2s infinite;
+        filter: brightness(1.4);
+        transition: all 0.3s ease;
+    }
+
+    /* Base metálica de la bombilla */
+    .christmas-light::before {
+        content: '';
+        position: absolute;
+        top: -6px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 6px;
+        height: 6px;
+        background: linear-gradient(135deg, #444, #666);
+        border-radius: 2px;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+    }
+
+    /* Reflejo de luz */
+    .christmas-light::after {
+        content: '';
+        position: absolute;
+        top: 4px;
+        left: 4px;
+        width: 5px;
+        height: 8px;
+        background: rgba(255, 255, 255, 0.5);
+        border-radius: 50%;
+        filter: blur(1px);
+    }
+
+    @keyframes lightSwing {
+        0%, 100% { transform: rotate(0deg); }
+        25% { transform: rotate(-3deg); }
+        75% { transform: rotate(3deg); }
+    }
+
+    @keyframes lightBlink {
+        0%, 100% { 
+            opacity: 1; 
+            transform: scale(1);
+            filter: brightness(1.4);
+        }
+        50% { 
+            opacity: 0.6; 
+            transform: scale(0.95);
+            filter: brightness(0.9);
+        }
+    }
+
+    /* -----------------------------------
+       10. EFECTOS DE MENSAJES
+    ----------------------------------- */
+    #luces-navidad {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        max-width: 90%;
+        width: fit-content;
+        opacity: 0;
+        transition: opacity 1s ease;
+        z-index: 100; 
+        text-align: center;
+    }
+
+    #mensaje-final {
+        display: none;
+        margin-top: 40px;
+        padding: 35px;
+        background: linear-gradient(135deg, 
+            rgba(231, 29, 54, 0.2), 
+            rgba(0, 0, 0, 0.9),
+            rgba(231, 29, 54, 0.15));
+        border: 3px solid var(--st-red);
+        border-radius: 15px;
+        animation: zoomInBounce 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55) forwards;
+        box-shadow: 
+            0 0 40px rgba(231, 29, 54, 0.5),
+            inset 0 0 30px rgba(231, 29, 54, 0.1);
+        max-width: 550px;
+        backdrop-filter: blur(10px);
+    }
+
+    #mensaje-final h2 {
+        font-family: 'Libre Baskerville', serif;
+        text-shadow: 
+            0 0 20px #fff, 
+            0 0 40px var(--st-red),
+            0 0 60px var(--st-glow);
+        margin-bottom: 15px;
+        font-size: clamp(1.5rem, 4vw, 2rem);
+        color: var(--st-red);
+        animation: pulseText 2s ease-in-out infinite;
+    }
+
+    @keyframes pulseText {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.05); }
+    }
+
+    @keyframes zoomInBounce { 
+        0% { transform: scale(0) rotate(-180deg); opacity: 0; }
+        60% { transform: scale(1.1) rotate(5deg); }
+        80% { transform: scale(0.95) rotate(-2deg); }
+        100% { transform: scale(1) rotate(0); opacity: 1; }
+    }
+
+    /* -----------------------------------
+       11. PARTÍCULAS Y EFECTOS
+    ----------------------------------- */
+    .spore {
+        position: fixed;
+        background: radial-gradient(circle, rgba(255,255,255,0.9) 0%, rgba(200,200,200,0.4) 100%);
+        border-radius: 50%;
+        opacity: 0.6;
+        pointer-events: none;
+        z-index: 5;
+        animation: floatUpTwist linear infinite;
+        box-shadow: 0 0 8px rgba(255,255,255,0.6);
+    }
+    
+    @keyframes floatUpTwist {
+        0% { 
+            transform: translateY(0) translateX(0) rotate(0deg); 
+            opacity: 0.6; 
+        }
+        50% { 
+            transform: translateY(-50vh) translateX(20px) rotate(180deg); 
+            opacity: 0.4; 
+        }
+        100% { 
+            transform: translateY(-110vh) translateX(-20px) rotate(360deg); 
+            opacity: 0; 
+        }
+    }
+
+    .heart {
+        position: fixed;
+        color: #ff4d6d;
+        font-size: 20px;
+        pointer-events: none;
+        z-index: 150;
+        animation: caer linear forwards;
+        text-shadow: 0 0 10px rgba(255,77,109,0.8);
+        filter: drop-shadow(0 0 5px rgba(255, 77, 109, 0.6));
+    }
+    
+    @keyframes caer { 
+        0% { 
+            transform: translateY(0) rotate(0deg) scale(1); 
+            opacity: 1;
+        }
+        50% {
+            transform: translateY(50vh) rotate(180deg) scale(1.2);
+            opacity: 0.8;
+        }
+        100% { 
+            transform: translateY(110vh) rotate(360deg) scale(0.8); 
+            opacity: 0;
+        }
+    }
+
+    .spark {
+        position: fixed;
+        width: 4px;
+        height: 4px;
+        background: radial-gradient(circle, var(--st-red), transparent);
+        border-radius: 50%;
+        pointer-events: none;
+        z-index: 8;
+        box-shadow: 0 0 10px var(--st-red), 0 0 20px var(--st-glow);
+        opacity: 0.8;
+        transition: opacity 0.3s ease;
+    }
+
+    /* -----------------------------------
+       12. RESPONSIVE
+    ----------------------------------- */
+    @media (max-width: 768px) {
+
+        
+        .container-botones {
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            min-height: 120px;
+        }
+
+        button {
+            width: 100%;
+            max-width: 250px;
+            position: static !important;
+            transform: none !important;
+        }
+
+        #btn-no {
+            position: fixed !important;
+        }
+
+        .container-botones div {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+        }
+
+        .christmas-light {
+            width: 14px;
+            height: 20px;
+        }
+
+        .cable-navidad {
+            height: 4px;
+        }
+    }
+
+    @media (max-width: 480px) {
+        #main {
+            margin-top: 4rem;
+        }
+
+        .christmas-light {
+            width: 12px;
+            height: 18px;
+        }
+    }
+</style>
+</head>
+<body>
+    <div id="start-screen">
+        <h2>Presiona para entrar</h2>
+    </div>
+
+    <div id="intro">
+        <h1 id="intro-text">STRANGER<br>THINGS</h1>
+    </div>
+
+    <div id="luces-navidad"></div>
+
+    <div id="main">
+        <h2 class="main-title">¿Lista para el estreno?</h2>
+
+        <div class="countdown">
+            <div class="box"><span id="days" class="num">00</span><span class="label">Días</span></div>
+            <div class="box"><span id="hours" class="num">00</span><span class="label">Horas</span></div>
+            <div class="box"><span id="minutes" class="num">00</span><span class="label">Min</span></div>
+            <div class="box"><span id="seconds" class="num">00</span><span class="label">Seg</span></div>
+        </div>
+
+        <p style="font-size: 1.15rem; margin: 25px 0; color: #fff;">¿Quieres ver la nueva temporada conmigo?</p>
+
+        <div class="container-botones">
+            <div>
+            <button class="botonesP" onclick="aceptarInvitacion()">Por supuesto</button>
+            </div>
+            <div>
+            <button id="btn-no" class="botonesP">No</button>
+            </div>
+        </div>
+
+        <div id="mensaje-final">
+
+        </div>
+    </div>
+
+<script>
+    'use strict';
+
+    const CONFIG = {
+        fechaObjetivo: (() => {
+            const fecha = new Date();
+            fecha.setDate(fecha.getDate() + 1);
+            fecha.setHours(19, 0, 0, 0);
+            return fecha;
+        })(),
+        numeroEsporas: 60,
+        numeroLucesMovil: 15,
+        numeroLuces: 30,
+    };
+
+    const DOM = {
+        startScreen: document.getElementById('start-screen'),
+        introScreen: document.getElementById('intro'),
+        introText: document.getElementById('intro-text'),
+        mainScreen: document.getElementById('main'),
+        btnNo: document.getElementById('btn-no'),
+        lucesNavidad: document.getElementById('luces-navidad'),
+        countdown: {
+            days: document.getElementById('days'),
+            hours: document.getElementById('hours'),
+            minutes: document.getElementById('minutes'),
+            seconds: document.getElementById('seconds')
+        }
+    };
+
+    let intervalContador;
+    let intervaloChispazos;
+
+    /* ==========================================
+       INICIO DE EXPERIENCIA
+    ========================================== */
+    function iniciarExperiencia() {
+        DOM.startScreen.style.opacity = '0';
+        setTimeout(() => DOM.startScreen.style.display = 'none', 800);
+
+        DOM.introScreen.style.display = 'flex';
+        DOM.introText.classList.add('animIntro');
+
+        setTimeout(() => {
+            DOM.introScreen.style.display = 'none';
+            DOM.mainScreen.style.display = 'flex';
+            crearEsporas();
+            crearLucesNavidad();
+            iniciarContador();
+            iniciarChispazos();
+        }, 6800);
+    }
+
+    DOM.startScreen.addEventListener('click', iniciarExperiencia);
+
+    /* ==========================================
+       CONTADOR REGRESIVO
+    ========================================== */
+    function actualizarContador() {
+        const ahora = new Date().getTime();
+        const distancia = CONFIG.fechaObjetivo - ahora;
+
+        if (distancia < 0) {
+            clearInterval(intervalContador);
+            Object.values(DOM.countdown).forEach(el => el.innerText = '00');
+            return;
+        }
+
+        const tiempo = {
+            days: Math.floor(distancia / (1000 * 60 * 60 * 24)),
+            hours: Math.floor((distancia % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60)),
+            minutes: Math.floor((distancia % (1000 * 60 * 60)) / (1000 * 60)),
+            seconds: Math.floor((distancia % (1000 * 60)) / 1000)
+        };
+
+        DOM.countdown.days.innerText = String(tiempo.days).padStart(2, '0');
+        DOM.countdown.hours.innerText = String(tiempo.hours).padStart(2, '0');
+        DOM.countdown.minutes.innerText = String(tiempo.minutes).padStart(2, '0');
+        DOM.countdown.seconds.innerText = String(tiempo.seconds).padStart(2, '0');
+    }
+
+    function iniciarContador() {
+        actualizarContador();
+        intervalContador = setInterval(actualizarContador, 1000);
+    }
+
+    /* ==========================================
+       BOTÓN "NO" ESCAPISTA
+    ========================================== */
+    function moverBoton(e) {
+        if(e) e.preventDefault();
+        
+        const margen = 20;
+        const anchoMax = window.innerWidth - DOM.btnNo.offsetWidth - margen;
+        const altoMax = window.innerHeight - DOM.btnNo.offsetHeight - margen;
+
+        const x = Math.random() * anchoMax;
+        const y = Math.random() * altoMax;
+
+        DOM.btnNo.style.position = 'fixed';
+        DOM.btnNo.style.left = Math.max(margen, x) + 'px';
+        DOM.btnNo.style.top = Math.max(margen, y) + 'px';
+        DOM.btnNo.style.transform = `rotate(${Math.random() * 20 - 10}deg)`;
+    }
+
+    DOM.btnNo.addEventListener('mouseover', moverBoton);
+    DOM.btnNo.addEventListener('touchstart', moverBoton);
+    DOM.btnNo.addEventListener('click', moverBoton);
+
+    /* ==========================================
+       ACEPTAR INVITACIÓN
+    ========================================== */
+window.aceptarInvitacion = function() {
+    // 1. Muestra el mensaje de confirmación y efectos visuales
+    document.body.style.backgroundColor = '#1a0000';
+    DOM.mainScreen.style.opacity = '0';
+    DOM.mainScreen.style.pointerEvents = 'none';
+
+    setTimeout(() => {
+        DOM.mainScreen.style.display = 'none';
+        // Utilizamos la función mejorada para mostrar el mensaje final
+        mostrarMensajeFinal(); 
+        lanzarCorazones();
+    }, 500);
+
+     abrirWhatsApp();
+};
+
+/* ==========================================
+       FUNCIÓN DE WHATSAPP
+    ========================================== */
+function abrirWhatsApp() {
+    const numeroTelefono = '50684347968'; 
+    const mensaje = encodeURIComponent("Fecha: ");
+    const urlWhatsApp = `https://wa.me/${numeroTelefono}?text=${mensaje}`;
+
+    // Abrir en una nueva ventana/pestaña
+    window.open(urlWhatsApp, '_blank');
+}
+
+    /* ==========================================
+       MENSAJE FINAL
+    ========================================== */
+    function mostrarMensajeFinal() {
+        const html = `
+            <div id="mensaje-final">
+                <p style="font-size: 1.1rem;">Gracias mi niña hermosa</p>
+                <p style="font-size: 1.1rem;">Ya quiero verlo juntos</p>
+                <p style="font-size: 1.1rem;">Te amo!</p>
+            </div>
+        `;
+
+        DOM.lucesNavidad.innerHTML = html;
+        DOM.lucesNavidad.style.opacity = '1';
+        
+        setTimeout(() => {
+            const mensajeFinal = document.getElementById('mensaje-final');
+            if (mensajeFinal) {
+                mensajeFinal.style.display = 'block';
+            }
+        }, 500);
+    }
+
+    /* ==========================================
+       EFECTOS VISUALES
+    ========================================== */
+    function crearEsporas() {
+        const fragmento = document.createDocumentFragment();
+
+        for (let i = 0; i < CONFIG.numeroEsporas; i++) {
+            const espora = document.createElement('div');
+            espora.className = 'spore';
+            
+            const size = Math.random() * 5 + 2;
+            espora.style.width = `${size}px`;
+            espora.style.height = `${size}px`;
+            espora.style.left = `${Math.random() * 100}vw`;
+            espora.style.bottom = '-10vh';
+            espora.style.animationDuration = `${Math.random() * 15 + 10}s`;
+            espora.style.animationDelay = `${Math.random() * 8}s`;
+            
+            fragmento.appendChild(espora);
+        }
+
+        document.body.appendChild(fragmento);
+    }
+
+    function crearLucesNavidad() {
+    const esMovil = window.innerWidth <= 768;
+    const cantidadLuces = esMovil ? CONFIG.numeroLucesMovil : CONFIG.numeroLuces;
+    
+        const colors = [
+            '#FF0000', // Rojo
+            '#00FF00', // Verde
+            '#FFD700', // Dorado
+            '#00C8FF', // Azul
+            '#FF6B00', // Naranja
+            '#FF1493', // Rosa
+        ];
+        
+        const cable = document.createElement('div');
+        cable.classList.add('cable-navidad');
+        document.body.appendChild(cable);
+
+        for (let i = 0; i < cantidadLuces; i++) {
+            const light = document.createElement('div');
+            light.classList.add('christmas-light');
+            light.style.left = `${(i * (100 / cantidadLuces)) + (50 / cantidadLuces)}%`;
+
+            const color = colors[i % colors.length];
+            light.style.backgroundColor = color;
+            light.style.boxShadow = `
+                0 0 8px ${color}, 
+                0 0 15px ${color},
+                inset 0 -2px 4px rgba(0, 0, 0, 0.3)
+            `;
+
+            light.style.animationDelay = `${Math.random() * 2}s`;
+            light.style.animationDuration = `${1.5 + Math.random()}s`;
+            
+            cable.appendChild(light);
+        }
+    }
+
+    /* ==========================================
+       CHISPAZOS ROJOS
+    ========================================== */
+    function crearChispazo() {
+        const spark = document.createElement('div');
+        spark.className = 'spark';
+        spark.style.left = `${Math.random() * 100}vw`;
+        spark.style.top = `${Math.random() * 100}vh`;
+        
+        document.body.appendChild(spark);
+
+        setTimeout(() => spark.style.opacity = '0', 200);
+        setTimeout(() => spark.remove(), 500);
+    }
+
+    function iniciarChispazos() {
+        intervaloChispazos = setInterval(crearChispazo, 400);
+    }
+
+    /* ==========================================
+       LIMPIEZA
+    ========================================== */
+    window.addEventListener('beforeunload', () => {
+        clearInterval(intervalContador);
+        if (intervaloChispazos) clearInterval(intervaloChispazos);
+    });
+
+</script>
+</body>
+</html>
